@@ -35,20 +35,19 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\textit{SolanaLM Whitepaper}}
-\fancyhead[R]{\textit{v1.0}}
+\fancyhead[R]{\textit{v1.1 (December 2026)}}
 \fancyfoot[C]{\thepage}
 
 % Title
 \title{
     \textbf{\Huge SolanaLM} \\[0.5cm]
     \Large A Decentralized Network for LLM Inference and Federated Learning on Solana \\[1cm]
-    \large Whitepaper v1.0
+    \large Whitepaper v1.1 (December 2026)
 }
 \author{
-    SolanaLM Team \\
-    \texttt{contact@solanalm.io}
+    Cryptuon Research contributors
 }
-\date{\today}
+\date{December 2026}
 
 \begin{document}
 
@@ -61,9 +60,10 @@ SolanaLM introduces a novel hybrid decentralized network that unifies Large Lang
 
 \textbf{Key Innovations:} (1) First-of-its-kind dual-mode nodes that dynamically switch between inference and training based on network demand; (2) Privacy-preserving onion routing for anonymous inference requests [8]; (3) Micro-payment system with sub-second finality leveraging Solana's high throughput [5]; (4) Federated learning protocol with cryptographic gradient verification [2].
 
-\textbf{Token Value Capture:} The \textbf{SOLALM} token captures network value through mandatory fee payments, deflationary burns (1\% of all fees), and staking rewards (15-40\% APY). Early participants benefit from low initial circulation (15\%) and aggressive vesting schedules that align long-term incentives.
+This paper presents our system architecture, economic model for paying compute providers, and privacy mechanisms.
 
-This paper presents our system architecture, economic model, privacy mechanisms, and the utility-driven tokenomics that align incentives across compute providers, model trainers, and end users.
+\medskip
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{Updated December 2026: token design withdrawn.} The earlier SOLALM token design in this paper (supply, allocations, private and public sale, TGE, burns, buybacks, staking APYs, holder fee discounts and the investment thesis) has been withdrawn. No token has been launched or sold. Whether SolanaLM ever has a token is for the community to decide by consensus, once it is ready for mainnet. Any token would be earned through contribution or protocol work and never sold, with no team, advisor or investor allocation, and the maintainer bound by the same rules as every contributor. Cryptuon Research is community-driven, with no company or legal entity behind it; a DAO will be formed as the community grows.}}
 \end{abstract}
 
 \newpage
@@ -88,7 +88,7 @@ SolanaLM addresses these challenges through a decentralized network where:
 
 \begin{itemize}
     \item \textbf{Novelty:} Hybrid nodes perform both inference and federated learning, maximizing GPU utilization
-    \item \textbf{Tokenomics:} SOL micro-payments create immediate, transparent compensation for compute providers
+    \item \textbf{Economics:} SOL micro-payments create immediate, transparent compensation for compute providers
     \item \textbf{Utility:} Privacy-preserving inference enables sensitive applications without data exposure
 \end{itemize}
 
@@ -207,7 +207,7 @@ Participate in federated learning rounds.
     \item Verify aggregated model weights
 \end{itemize}
 
-\textbf{Tokenomics:} Earn SOL proportional to contribution quality (gradient utility score).
+\textbf{Economics:} Earn SOL proportional to contribution quality (gradient utility score).
 
 \subsubsection{Proxy Nodes}
 
@@ -256,7 +256,7 @@ Decentralized node discovery with:
 \end{itemize}
 
 %=============================================================================
-\section{Economic Model and Tokenomics}
+\section{Economic Model}
 %=============================================================================
 
 \subsection{Dual Revenue Streams}
@@ -312,38 +312,32 @@ For high-frequency interactions, payment channels reduce on-chain transactions [
 
 \subsection{Fee Structure}
 
+Fees are paid in SOL to the operators who do the work. The rates below are draft design parameters, not commitments.
+
 \begin{table}[H]
 \centering
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}lll@{}}
 \toprule
-\textbf{Fee Type} & \textbf{Rate} & \textbf{Distribution} & \textbf{Token Impact} \\
+\textbf{Fee Type} & \textbf{Rate} & \textbf{Paid To} \\
 \midrule
-Protocol Fee & 5\% & 50\% stakers, 49\% treasury, 1\% burn & Deflationary \\
-Gateway Fee & 1\% & Gateway Operators & Utility demand \\
-Privacy Premium & 10\% & Relay Nodes & Staking incentive \\
-Training Coordination & 3\% & Coordinator Nodes & Staking incentive \\
+Protocol Fee & 5\% & Community treasury (audits, grants, bounties) \\
+Gateway Fee & 1\% & Gateway operators \\
+Privacy Premium & 10\% & Relay nodes \\
+Training Coordination & 3\% & Coordinator nodes \\
 \bottomrule
 \end{tabular}
-\caption{SolanaLM Fee Structure - All fees paid in SOLALM}
+\caption{SolanaLM Fee Structure (draft, paid in SOL)}
 \end{table}
 
-\textbf{Token Flow Example:} For a 1,000 SOLALM inference payment:
-\begin{itemize}
-    \item 940 SOLALM → Inference node operator
-    \item 25 SOLALM → Stakers (protocol fee share)
-    \item 24.5 SOLALM → Treasury
-    \item 0.5 SOLALM → \textbf{Burned permanently}
-    \item 10 SOLALM → Gateway operator
-\end{itemize}
+There is no burn, no fee share to token holders and no holder discount.
 
 \subsection{Staking and Reputation}
 
-\textbf{Tokenomics:} Nodes stake SOLALM to participate, creating economic security and token demand.
+\textbf{Design idea:} Node operators may post a bond to participate, with slashing for Byzantine behaviour, so that misbehaviour is costly. This secures the protocol; it carries no returns for token holders. Whether any bond is denominated in a token is for the community to decide.
 
 \begin{itemize}
-    \item \textbf{Minimum Stake:} 1,000 SOLALM for inference, 5,000 SOLALM for training
-    \item \textbf{Slashing:} Stake reduction for Byzantine behavior (slashed tokens burned)
-    \item \textbf{Reputation Boost:} Higher stake increases job priority and APY tier
+    \item \textbf{Slashing:} Bond reduction for Byzantine behaviour
+    \item \textbf{Reputation:} Job priority follows measured reliability
 \end{itemize}
 
 \subsection{Economic Sustainability}
@@ -351,151 +345,18 @@ Training Coordination & 3\% & Coordinator Nodes & Staking incentive \\
 The protocol achieves sustainability through:
 
 \begin{enumerate}
-    \item Treasury accumulation from protocol fees
+    \item Community treasury funded by protocol fees, governed by the community
     \item Training bounties funded by model improvement beneficiaries
     \item Network effects: more nodes → better service → more users → more revenue
 \end{enumerate}
 
 %=============================================================================
-\section{SOLALM Token}
+\section{Token design (withdrawn)}
 %=============================================================================
 
-The SOLALM token is the native currency of the SolanaLM network, designed to capture value from all network activity while incentivizing long-term participation.
+\textbf{Updated December 2026: token design withdrawn.} The earlier SOLALM token design in this paper (supply, allocations, private and public sale, TGE, burns, buybacks, staking APYs, holder fee discounts and the investment thesis) has been withdrawn. No token has been launched or sold. Whether SolanaLM ever has a token is for the community to decide by consensus, once it is ready for mainnet. Any token would be earned through contribution or protocol work and never sold, with no team, advisor or investor allocation, and the maintainer bound by the same rules as every contributor. Cryptuon Research is community-driven, with no company or legal entity behind it; a DAO will be formed as the community grows.
 
-\subsection{Token Utility}
-
-\textbf{Tokenomics:} Multiple demand drivers create sustained buy pressure.
-
-\begin{enumerate}
-    \item \textbf{Payment Currency:} All inference and training fees paid exclusively in SOLALM
-    \item \textbf{Node Staking:} Operators must stake SOLALM to join network (minimum 1,000 SOLALM)
-    \item \textbf{Governance:} Vote on protocol parameters, model selection, fee structures
-    \item \textbf{Fee Discounts:} Token holders receive 20\% discount on all network fees
-    \item \textbf{Revenue Share:} 50\% of protocol fees distributed to stakers
-\end{enumerate}
-
-\subsection{Supply and Distribution}
-
-\begin{table}[H]
-\centering
-\begin{tabular}{@{}llll@{}}
-\toprule
-\textbf{Allocation} & \textbf{Amount} & \textbf{\%} & \textbf{Vesting} \\
-\midrule
-Community \& Airdrops & 300,000,000 & 30\% & 24 months linear \\
-Ecosystem \& Grants & 150,000,000 & 15\% & As needed \\
-Treasury (DAO) & 200,000,000 & 20\% & DAO controlled \\
-Team \& Advisors & 150,000,000 & 15\% & 12mo cliff + 36mo linear \\
-Private Sale & 120,000,000 & 12\% & 6mo cliff + 24mo linear \\
-Public Sale & 80,000,000 & 8\% & 25\% TGE, 6mo linear \\
-\midrule
-\textbf{Total Supply} & \textbf{1,000,000,000} & \textbf{100\%} & \\
-\bottomrule
-\end{tabular}
-\caption{SOLALM Token Distribution}
-\end{table}
-
-\textbf{Initial Circulating Supply:} 150,000,000 SOLALM (15\%) at Token Generation Event (TGE).
-
-\subsection{Deflationary Mechanisms}
-
-\textbf{Novelty:} Aggressive burn mechanics ensure long-term scarcity.
-
-\begin{enumerate}
-    \item \textbf{Fee Burn:} 1\% of all network fees permanently burned
-    \item \textbf{Buyback \& Burn:} 2\% of treasury allocated to monthly market buybacks
-    \item \textbf{Slashing Burns:} Slashed stakes from malicious nodes burned (not redistributed)
-\end{enumerate}
-
-\textbf{Projected Impact:} 50\% supply reduction over 10 years at scale, creating deflationary pressure as network grows.
-
-\subsection{Staking Rewards}
-
-\textbf{Tokenomics:} Tiered staking incentivizes long-term holding and network participation.
-
-\begin{table}[H]
-\centering
-\begin{tabular}{@{}lllll@{}}
-\toprule
-\textbf{Tier} & \textbf{Stake Required} & \textbf{Base APY} & \textbf{Benefits} \\
-\midrule
-Bronze & 1,000 SOLALM & 15\% & Priority job queue \\
-Silver & 10,000 SOLALM & 25\% & + 10\% fee discount \\
-Gold & 100,000 SOLALM & 35\% & + 2x governance votes \\
-Diamond & 1,000,000 SOLALM & 40\% & + Protocol revenue share \\
-\bottomrule
-\end{tabular}
-\caption{SOLALM Staking Tiers and Rewards}
-\end{table}
-
-\textbf{Note:} APY varies based on network utilization and total staked supply. Diamond tier receives pro-rata share of 50\% protocol fees.
-
-\subsection{Token Demand Flywheel}
-
-\textbf{Utility:} Self-reinforcing cycle drives sustained token demand.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-    node distance=1.8cm,
-    box/.style={rectangle, draw, minimum width=3cm, minimum height=0.8cm, align=center, font=\small},
-    arrow/.style={->, thick}
-]
-    \node[box, fill=green!20] (users) {Users buy SOLALM\\to pay for inference};
-    \node[box, fill=blue!20, right=of users] (nodes) {Nodes stake SOLALM\\to operate};
-    \node[box, fill=red!20, below=of nodes] (burn) {Fees partially\\burned};
-    \node[box, fill=orange!20, below=of users] (rewards) {Rewards to stakers\\incentivize holding};
-
-    \draw[arrow] (users) -- (nodes);
-    \draw[arrow] (nodes) -- (burn);
-    \draw[arrow] (burn) -- (rewards);
-    \draw[arrow] (rewards) -- (users);
-\end{tikzpicture}
-\caption{SOLALM Token Demand Flywheel}
-\end{figure}
-
-\textbf{Result:} More users → more fees → higher APY → more staking → less circulating supply → price appreciation → attracts more nodes → better service → more users.
-
-\subsection{Market Opportunity}
-
-\textbf{Tokenomics:} Massive TAM with clear path to value capture.
-
-\begin{table}[H]
-\centering
-\begin{tabular}{@{}lll@{}}
-\toprule
-\textbf{Project} & \textbf{FDV} & \textbf{Primary Use Case} \\
-\midrule
-Render Network (RNDR) & \$5.0B & GPU rendering only \\
-Akash Network (AKT) & \$1.2B & General compute \\
-Bittensor (TAO) & \$3.5B & AI inference only \\
-\textbf{SolanaLM (SOLALM)} & \textbf{TBD} & \textbf{Inference + Training + Privacy} \\
-\bottomrule
-\end{tabular}
-\caption{Competitive Landscape - Fully Diluted Valuations [28, 29, 30]}
-\end{table}
-
-\textbf{SolanaLM Advantages:}
-\begin{itemize}
-    \item \textbf{Dual Revenue:} Only network combining inference AND federated learning
-    \item \textbf{Privacy Layer:} Onion routing enables enterprise/healthcare use cases
-    \item \textbf{Solana Speed:} Sub-second payments vs minutes on other chains
-\end{itemize}
-
-\textbf{Target Valuation:} \$500M-\$2B FDV at network maturity, representing 10-40x from initial listing based on comparable projects [28, 29, 30].
-
-\subsection{Growth Catalysts}
-
-Key events expected to drive token demand:
-
-\begin{enumerate}
-    \item \textbf{TGE + DEX Launch:} Initial liquidity and price discovery
-    \item \textbf{CEX Listings:} Target Tier-1 exchanges (Binance, Coinbase, Kraken)
-    \item \textbf{Mainnet Launch:} All fees transition to SOLALM
-    \item \textbf{1,000 Nodes:} Network effect threshold
-    \item \textbf{Enterprise Partnerships:} Healthcare, legal, financial verticals
-    \item \textbf{10,000 Nodes:} Critical mass for global coverage
-\end{enumerate}
+Operators are paid in SOL for measured work: serving inference, contributing to training rounds and relaying traffic. No token is needed for the network described in this paper to function.
 
 %=============================================================================
 \section{Privacy and Security}
@@ -602,7 +463,7 @@ Protection against malicious training nodes [14, 15]:
 
 \subsection{Model Governance}
 
-\textbf{Tokenomics:} Stake-weighted voting for model decisions.
+\textbf{Governance:} Model decisions are made by community consensus (and by the DAO once it exists).
 
 \begin{itemize}
     \item Which models to train
@@ -699,7 +560,7 @@ Federated Training & Any PyTorch model [17] \\
 
 \subsection{GPU Monetization}
 
-\textbf{Tokenomics:} Individuals and data centers monetize idle compute [22, 23, 24].
+\textbf{Economics:} Individuals and data centers are paid for idle compute [22, 23, 24].
 
 \begin{itemize}
     \item Gamers earning during off-hours
@@ -711,62 +572,30 @@ Federated Training & Any PyTorch model [17] \\
 \section{Roadmap}
 %=============================================================================
 
-\subsection{Phase 1: Foundation (Completed)}
+\textbf{Updated December 2026:} The earlier roadmap listed token milestones (tokenomics, private sale, TGE, DEX and CEX listings, staking APYs, airdrops, buybacks and valuation targets) as completed or planned. Those claims were wrong and the token design has been withdrawn: no token has been launched, listed or sold. Any token is for the community to decide by consensus. See the repository ROADMAP.md for current technical status.
 
-\textbf{Timeline: Q1-Q2 2025}
-
-\textbf{Technical Milestones:}
-\begin{itemize}
-    \item[$\checkmark$] Core gateway and node registry implementation
-    \item[$\checkmark$] Basic inference nodes with PyTorch/Transformers backend
-    \item[$\checkmark$] Training node framework with gradient computation
-    \item[$\checkmark$] Hardware auto-detection system
-    \item[$\checkmark$] End-to-end testing infrastructure
-    \item[$\checkmark$] Devnet deployment with simulated payments
-\end{itemize}
-
-\textbf{Token Milestones:}
-\begin{itemize}
-    \item[$\checkmark$] Smart contract development and audits
-    \item[$\checkmark$] Tokenomics finalization
-    \item[$\checkmark$] Private sale completion
-    \item[$\checkmark$] Community building and whitelist
-\end{itemize}
-
-\subsection{Phase 2: Token Launch (Completed)}
-
-\textbf{Timeline: Q3 2025}
-
-\textbf{Token Milestones:}
-\begin{itemize}
-    \item[$\checkmark$] \textbf{Token Generation Event (TGE)}
-    \item[$\checkmark$] DEX liquidity pools (Raydium, Orca)
-    \item[$\checkmark$] Staking portal launch (15-40\% APY)
-    \item[$\checkmark$] Initial CEX listings (Bybit, KuCoin, Gate.io)
-    \item[$\checkmark$] Airdrop distribution begins
-\end{itemize}
+\subsection{Phase 1: Foundation}
 
 \textbf{Technical Milestones:}
 \begin{itemize}
-    \item[$\checkmark$] SOLALM payment integration in all node types
-    \item[$\checkmark$] On-chain staking contracts deployment
-    \item[$\checkmark$] Slashing mechanism activation
-    \item[$\checkmark$] Public node registration opens
-    \item[$\checkmark$] 100 nodes achieved
+    \item Core gateway and node registry implementation
+    \item Basic inference nodes with PyTorch/Transformers backend
+    \item Training node framework with gradient computation
+    \item Hardware auto-detection system
+    \item End-to-end testing infrastructure
+    \item Devnet deployment with simulated payments
 \end{itemize}
 
-\subsection{Phase 3: Mainnet \& Privacy (Current)}
+\subsection{Phase 2: Network}
 
-\textbf{Timeline: Q4 2025 - Q1 2026}
-
-\textbf{Token Milestones:}
+\textbf{Technical Milestones:}
 \begin{itemize}
-    \item \textbf{Tier-1 CEX listings} (Binance, Coinbase, Kraken)
-    \item Governance portal launch
-    \item First protocol fee distribution to stakers
-    \item Buyback \& burn program activation
-    \item 1,000 nodes milestone
+    \item SOL payment integration in all node types
+    \item Operator bonding and slashing design (no token-holder returns)
+    \item Public node registration
 \end{itemize}
+
+\subsection{Phase 3: Privacy}
 
 \textbf{Technical Milestones:}
 \begin{itemize}
@@ -778,41 +607,18 @@ Federated Training & Any PyTorch model [17] \\
     \item Payment channels for high-frequency users
 \end{itemize}
 
-\subsection{Phase 4: Scale \& Enterprise}
-
-\textbf{Timeline: Q2-Q4 2026}
-
-\textbf{Token Milestones:}
-\begin{itemize}
-    \item \textbf{10,000 nodes} - critical mass achieved
-    \item DAO governance transition (treasury control)
-    \item Cross-chain bridges (Ethereum, Polygon, Arbitrum)
-    \item Institutional staking products
-    \item Target: \$500M+ FDV
-\end{itemize}
+\subsection{Phase 4: Scale}
 
 \textbf{Technical Milestones:}
 \begin{itemize}
-    \item Enterprise API with SLAs
-    \item Healthcare compliance (HIPAA) certification
-    \item Financial services integration
+    \item API with published service levels
     \item Advanced model marketplace with ratings
-    \item Federated learning for custom enterprise models
+    \item Federated learning for custom models
     \item SDK support for JavaScript, Go, Rust
+    \item Community governance; a DAO formed as the community grows
 \end{itemize}
 
-\subsection{Phase 5: Global Dominance}
-
-\textbf{Timeline: 2027 and beyond}
-
-\textbf{Goals:}
-\begin{itemize}
-    \item 100,000+ nodes worldwide
-    \item \$1B+ annual network volume
-    \item Industry standard for private AI inference
-    \item Research partnerships with universities
-    \item Target: \$2B+ FDV
-\end{itemize}
+Mainnet happens only after community consensus, an independent security audit and a public testnet period.
 
 %=============================================================================
 \section{Conclusion}
@@ -828,52 +634,23 @@ SolanaLM represents a paradigm shift in AI infrastructure—from centralized, op
     \item \textbf{Utility:} OpenAI-compatible API with sub-second Solana payments
 \end{enumerate}
 
-\subsection{Investment Thesis}
-
-\textbf{Why SOLALM?}
-
-\begin{enumerate}
-    \item \textbf{Massive Market:} \$50B+ TAM in decentralized AI compute by 2027 [19, 20]
-    \item \textbf{Clear Value Accrual:} All fees paid in SOLALM with 1\% burn + 50\% staker distribution
-    \item \textbf{Defensible Moat:} Only network combining inference + training + privacy
-    \item \textbf{Strong Tokenomics:} 15\% initial circulation, aggressive vesting, deflationary mechanics
-    \item \textbf{Multiple Catalysts:} TGE → CEX listings → Mainnet → Enterprise adoption
-\end{enumerate}
-
-\textbf{Comparable Valuations:}
-\begin{itemize}
-    \item Render (RNDR): \$5B FDV - GPU rendering only
-    \item Bittensor (TAO): \$3.5B FDV - Inference only
-    \item \textbf{SolanaLM target: \$500M-\$2B FDV} (10-40x potential from launch)
-\end{itemize}
-
 \subsection{Call to Action}
-
-\textbf{For Token Holders:}
-\begin{itemize}
-    \item Stake early for maximum APY (15-40\%)
-    \item Governance participation shapes protocol future
-    \item Diamond tier unlocks protocol revenue share
-\end{itemize}
 
 \textbf{For Node Operators:}
 \begin{itemize}
-    \item Dual revenue: inference fees + training bounties
-    \item Early operators capture market share before saturation
-    \item Stake rewards compound with operational earnings
+    \item Run inference and training nodes on devnet and report what breaks
+    \item Help design bonding and slashing that secures the network
 \end{itemize}
 
-\textbf{For Developers:}
+\textbf{For Developers and Researchers:}
 \begin{itemize}
-    \item Build privacy-first AI applications
-    \item OpenAI-compatible API - zero migration cost
-    \item Grant program for ecosystem projects
+    \item Build privacy-first AI applications on the OpenAI-compatible API
+    \item Contribute code, reviews, audits and research
 \end{itemize}
 
 \vspace{0.5cm}
 \begin{center}
-\textbf{\large Join the decentralized AI revolution.}\\[0.3cm]
-\textbf{\Large Early participants capture maximum upside.}
+\textbf{\large SolanaLM is built in the open by its contributors.}
 \end{center}
 
 %=============================================================================
@@ -988,10 +765,8 @@ SolanaLM represents a paradigm shift in AI infrastructure—from centralized, op
 %=============================================================================
 
 \begin{itemize}
-    \item Website: \url{https://solanalm.io}
-    \item GitHub: \url{https://github.com/solanalm}
-    \item Twitter: \url{https://twitter.com/solanalm}
-    \item Discord: \url{https://discord.gg/solanalm}
+    \item Website: \url{https://solanalm.cryptuon.com}
+    \item GitHub: \url{https://github.com/cryptuon/solanalm}
 \end{itemize}
 
 \end{document}

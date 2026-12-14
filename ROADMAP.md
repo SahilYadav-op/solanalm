@@ -124,8 +124,9 @@ Keep money movement on-chain and keep it thin.
   with a minimal SOL float — Solana fees are sub-cent, so working capital for settlement
   is measured in dollars, not thousands.
 - **No new token.** SOL-denominated payouts avoid the cost, legal exposure, and liquidity
-  burden of launching and supporting a token. Add one only if a concrete mechanism (not
-  fundraising) demands it.
+  burden of launching and supporting a token. A token would be considered only if a concrete
+  mechanism (not fundraising) demands it and the community agrees by consensus; it would be
+  earned through contribution or protocol work and never sold.
 - **Use SPL / stablecoin settlement where price stability matters.** For operators who
   want to avoid SOL volatility on earnings, settle in an SPL stablecoin over the same
   rails; the fee profile is identical.

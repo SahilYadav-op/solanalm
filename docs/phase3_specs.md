@@ -1,5 +1,7 @@
 # Phase 3 Technical Specifications
 
+> **Updated December 2026:** This is a historical planning note. The token ideas in it ($SLMNET governance and staking token, $COMPUTE and $DATA reward tokens, liquid staking derivatives) have been withdrawn. SolanaLM pays operators in SOL and has no token. Whether SolanaLM ever has a token is for the community to decide by consensus, once it is ready for mainnet; any token would be earned through contribution or protocol work and never sold, with no team, advisor or investor allocation, and the maintainer bound by the same rules as every contributor. Cryptuon Research is community-driven, with no company or legal entity behind it; a DAO will be formed as the community grows.
+
 ## Overview
 
 Phase 3 focuses on ecosystem maturity, DeFi integration, and cross-chain functionality. This phase transforms SolanaLM from a specialized training network into a comprehensive decentralized AI economy.
