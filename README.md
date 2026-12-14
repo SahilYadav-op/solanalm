@@ -29,6 +29,8 @@ It targets the overlap of two 2026 trends: **DePIN GPU compute** (idle hardware 
 | Private inference (onion routing, payment mixing) | **Experimental stub** ([#5](https://github.com/cryptuon/solanalm/issues/5), [RFC](https://github.com/cryptuon/solanalm/discussions/2)) |
 | Packaging (`poetry install`, `solanalm_client` import) | Needs work ([#7](https://github.com/cryptuon/solanalm/issues/7)) |
 
+**Token:** none exists, and this repo contains no token code. Whether SolanaLM ever has a token is for the community to decide by consensus; any token would be earned, never sold.
+
 - **Docs:** <https://docs.cryptuon.com/solanalm/>
 - **Marketing:** <https://solanalm.cryptuon.com/>
 - **Roadmap:** [ROADMAP.md](ROADMAP.md)
