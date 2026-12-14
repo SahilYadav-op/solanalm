@@ -2,7 +2,12 @@
 
 ## Reporting a vulnerability
 
-If you believe you've found a security vulnerability, please report it privately to **me@dipankar.name** rather than opening a public issue. Expect an initial acknowledgement within 48 hours.
+Please report vulnerabilities privately. **Do not open a public issue, discussion or pull request.**
+
+1. **Preferred:** use GitHub private vulnerability reporting. Go to the [Security tab](https://github.com/cryptuon/solanalm/security) and choose **Report a vulnerability**.
+2. **Fallback:** email **contact@cryptuon.com** with "SolanaLM security" in the subject.
+
+Expect an initial acknowledgement within 48 hours.
 
 When reporting, please include:
 
@@ -11,12 +16,20 @@ When reporting, please include:
 - The affected version (or commit) of the project
 - Any mitigations or workarounds you've identified
 
+## Areas of particular interest
+
+- Treasury key handling (`core/payments/key_storage.py`, `core/payments/wallet_manager.py`)
+- Payment and payer authentication (`core/payments/`, `core/gateway/`)
+- Authentication, API keys and wallet-signature checks (`core/security/`)
+
+Known design gaps that are already public and tracked (no need to report them again): payer authentication before real-SOL mode (#4) and the fixed PBKDF2 salt for encrypted keyfiles (#12).
+
 ## Coordinated disclosure
 
 We'll work with you to understand the issue, assess severity, and prepare a fix. We ask that you:
 
 - Give a reasonable window for a fix to land before any public disclosure
-- Avoid testing against shared infrastructure, third-party services, or other users' data
+- Avoid testing against shared infrastructure, third-party services, or other users' data, and never against mainnet funds
 - Don't use the vulnerability beyond what's needed to demonstrate it
 
 Once a fix is shipped, we're happy to credit the reporter in release notes unless they prefer to remain anonymous.
@@ -31,8 +44,8 @@ This policy covers the source code in this repository. It does not cover:
 
 ## Supported versions
 
-This project is under active development. Security fixes are typically applied to the `main` branch and the most recent tagged release. Older versions may not receive backports unless specifically requested.
+SolanaLM is experimental (v0.1.x) and not deployed as a public network. Security fixes are applied to `main`. Older versions do not receive backports.
 
-## Out-of-scope research
+## Bounty
 
-We don't operate a bug bounty program. Reports are appreciated, and credit is given for valid findings, but we don't offer monetary rewards at this time.
+We don't operate a bug bounty program. Reports are appreciated and credited, but we don't offer monetary rewards at this time.

@@ -50,18 +50,37 @@ Smaller, well-described PRs are merged faster than large multi-purpose ones.
 
 ## Code of conduct
 
-- Be respectful and constructive.
-- Focus on technical merit.
-- Help others learn and improve.
-- Don't tolerate harassment.
+This project follows the [Cryptuon code of conduct](https://github.com/cryptuon/.github/blob/main/CODE_OF_CONDUCT.md).
+
+## Development setup
+
+`AGENTS.md` lists the exact commands CI runs. In short:
+
+```bash
+python3.12 -m venv .venv && . .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-ci.txt
+python -m pytest -q
+```
+
+Tests must run offline: no real Solana RPC, no model downloads, no funded wallets. Never commit keys, keypair files or `.env` files.
+
+## Pick an issue
+
+- Open work is on the Cryptuon roadmap board: https://github.com/orgs/cryptuon/projects/1
+- Labels: [`good first issue`](https://github.com/cryptuon/solanalm/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) for small, self-contained items; [`help wanted`](https://github.com/cryptuon/solanalm/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) for work maintainers would welcome; [`agent-ready`](https://github.com/cryptuon/solanalm/issues?q=is%3Aissue+is%3Aopen+label%3Aagent-ready) for issues that name the files involved and have "Done when" criteria.
+- Comment on the issue to claim it before you start, keep each PR to one issue, and link it with `Fixes #N`.
+- Larger design questions are open as RFCs in [Discussions › Ideas](https://github.com/cryptuon/solanalm/discussions/categories/ideas).
+- Org-wide guidelines: https://github.com/cryptuon/.github/blob/main/CONTRIBUTING.md
+- Code of conduct: https://github.com/cryptuon/.github/blob/main/CODE_OF_CONDUCT.md
 
 ## Questions
 
-Open an issue tagged `question` if you're unsure about:
+Ask in [Discussions › Q&A](https://github.com/cryptuon/solanalm/discussions/categories/q-a), or open an issue if you're unsure about:
 
 - Whether a contribution is in scope
 - How to set up the development environment
 - Architecture or design decisions
 - Whether a feature is planned
 
-Reaching the maintainer privately: **me@dipankar.name**.
+Reaching the maintainers privately: **contact@cryptuon.com**. Security reports: see [SECURITY.md](SECURITY.md).
