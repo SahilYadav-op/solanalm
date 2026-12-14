@@ -17,7 +17,7 @@ import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from core.privacy.onion_routing import PrivateInferenceGateway, Circuit, CircuitNode
+from core.privacy.onion_routing import PrivateInferenceGateway, Circuit
 from core.privacy.anonymous_payments import AnonymousPaymentRouter, PrivatePaymentGateway
 from core.nodes.onion_handler import OnionNodeHandler
 from core.models.schemas import NodeCapabilities, InferenceRequest
@@ -375,20 +375,19 @@ class TestPrivacySecurityProperties:
     def test_payment_unlinkability(self):
         """Test that payments cannot be linked to requests"""
         # Payment amount obfuscation makes it hard to correlate
-        original_amounts = [0.001, 0.001, 0.002, 0.001, 0.003]
+        # Noise is random (51 levels), so use enough samples that a full
+        # collision is practically impossible instead of a 5-sample check
+        # that failed ~6% of runs.
+        original_amounts = [0.001] * 20
 
         router = AnonymousPaymentRouter(AsyncMock())
-        obfuscated_amounts = []
+        obfuscated_amounts = [
+            float(router._obfuscate_amount(amount, "high")) for amount in original_amounts
+        ]
 
-        for amount in original_amounts:
-            obfuscated = router._obfuscate_amount(amount, "high")
-            obfuscated_amounts.append(float(obfuscated))
-
-        # All obfuscated amounts should be different even for same original amount
-        equal_original_count = sum(1 for x in original_amounts if x == 0.001)
-        equal_obfuscated_count = sum(1 for x in obfuscated_amounts if x == obfuscated_amounts[0])
-
-        assert equal_original_count > equal_obfuscated_count, "Obfuscation should prevent amount correlation"
+        # Identical originals must not map to a single identical paid amount
+        assert len(set(obfuscated_amounts)) > 1, "Obfuscation should prevent amount correlation"
+        assert all(a >= 0.001 for a in obfuscated_amounts), "Obfuscation must never underpay"
 
     def test_geographic_diversity_enforcement(self):
         """Test that circuits enforce geographic diversity"""

@@ -12,6 +12,7 @@ import base64
 from typing import Optional, Dict, Any
 import aiohttp
 from cryptography.fernet import Fernet
+from fastapi import HTTPException
 
 logger = logging.getLogger(__name__)
 
@@ -135,7 +136,7 @@ class OnionNodeHandler:
         inference_request = json.loads(decrypted_payload.decode())
 
         # Perform the actual inference
-        response = await self._perform_inference(inference_request)
+        response = await self._perform_inference(inference_request, circuit_id=circuit_id)
 
         # Encrypt the response for return journey
         response_json = json.dumps(response).encode()
@@ -182,7 +183,11 @@ class OnionNodeHandler:
         # In production, this would query the node registry
         return f"http://{node_id}:8100"
 
-    async def _perform_inference(self, request_data: Dict[str, Any]) -> Dict[str, Any]:
+    async def _perform_inference(
+        self,
+        request_data: Dict[str, Any],
+        circuit_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Perform the actual inference request"""
 
         # Mock inference for now
@@ -198,7 +203,7 @@ class OnionNodeHandler:
 
         # Mock response
         response = {
-            "request_id": f"private-{circuit_id}",
+            "request_id": f"private-{circuit_id or request_data.get('request_id', 'unknown')}",
             "model": model,
             "response": f"Private response to: {prompt[:50]}...",
             "processing_time": 0.5,

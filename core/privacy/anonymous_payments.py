@@ -114,10 +114,14 @@ class AnonymousPaymentRouter:
             return Decimal(str(amount * noise_factor))
 
         elif privacy_level == "high":
-            # Add 0-50% noise and round to nearest 0.01
+            # Add 0-50% noise and round to nearest 0.01. Sub-cent amounts are
+            # not rounded: rounding 0.001 SOL to 0.01 granularity paid 0.
             noise_factor = 1 + (secrets.randbelow(51) / 100)
             obfuscated = amount * noise_factor
-            return Decimal(str(round(obfuscated, 2)))
+            rounded = round(obfuscated, 2)
+            if rounded < amount:
+                return Decimal(str(obfuscated))
+            return Decimal(str(rounded))
 
         elif privacy_level == "maximum":
             # Round to common payment tiers + significant noise

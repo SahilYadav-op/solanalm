@@ -160,6 +160,10 @@ async def list_models():
 
         return ModelListResponse(data=model_list)
 
+    except HTTPException:
+        # Keep deliberate status codes (e.g. 503 "no available nodes")
+        # instead of turning them into a generic 500.
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -232,6 +236,10 @@ async def create_chat_completion(
 
         return chat_response
 
+    except HTTPException:
+        # Keep deliberate status codes (e.g. 503 "no available nodes")
+        # instead of turning them into a generic 500.
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -297,6 +305,10 @@ async def create_completion(
 
         return completion_response
 
+    except HTTPException:
+        # Keep deliberate status codes (e.g. 503 "no available nodes")
+        # instead of turning them into a generic 500.
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

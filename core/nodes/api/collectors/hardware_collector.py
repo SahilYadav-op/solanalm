@@ -4,7 +4,7 @@ Hardware metrics collector for real-time system monitoring
 
 from collections import deque
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 import asyncio
 import logging
