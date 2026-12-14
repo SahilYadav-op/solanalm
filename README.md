@@ -460,6 +460,15 @@ git push origin feature/amazing-feature
 Please open an [issue](https://github.com/cryptuon/solanalm/issues) to discuss
 larger changes before sending a pull request.
 
+## Contributors
+
+Thanks to everyone who has contributed. Pick an issue labelled [`good first issue`](https://github.com/cryptuon/solanalm/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+or browse the [roadmap board](https://github.com/orgs/cryptuon/projects/1) to join them.
+
+[![Contributors](https://contrib.rocks/image?repo=cryptuon/solanalm)](https://github.com/cryptuon/solanalm/graphs/contributors)
+
+See the [org-wide contributors wall](https://github.com/cryptuon/.github/blob/main/CONTRIBUTORS.md).
+
 ## License
 
 Licensed under the MIT License — see [LICENSE](LICENSE) for details.

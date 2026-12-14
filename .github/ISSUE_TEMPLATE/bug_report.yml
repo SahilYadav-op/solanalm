@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in SolanaLM does not work as documented
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Security issues must not be filed here**: use the
+        [private vulnerability report](https://github.com/cryptuon/solanalm/security/advisories/new) instead.
+        Never paste private keys, keypair JSON, API keys or `.env` contents.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Include the exact error text.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Commands, requests or a minimal script. Say which component (gateway, node type and backend, SDK, TUI, dashboard).
+      placeholder: |
+        1. python scripts/run_gateway.py
+        2. python scripts/run_enhanced_node.py --backend ollama ...
+        3. curl http://localhost:8001/v1/chat/completions ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or version
+      placeholder: e.g. main @ abc1234
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, GPU (if any), SOLANALM_ENVIRONMENT, and whether payments were simulated.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant log output (redact wallet secrets and API keys).
+      render: shell
