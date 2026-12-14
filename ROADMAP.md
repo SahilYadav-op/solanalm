@@ -19,10 +19,10 @@ The 2026 bet is narrow and concrete. Two markets are converging:
 
 - **The agent economy needs machine-payable inference.** Autonomous agents make far more
   inference calls than humans, at lower margins, and increasingly hold their own wallets.
-  Per-request micropayments with sub-second finality — not monthly invoices and seat
-  licenses — are the settlement model that fits. Solana gives ~400ms finality and
-  ~$0.00025 fees, which is what makes per-call settlement economically real rather than
-  a rounding error swallowed by gas.
+  Per-request micropayments with fast confirmation, not monthly invoices and seat
+  licenses, are the settlement model that fits. Solana's sub-second block times and
+  sub-cent base fees are what make per-call settlement economically plausible rather
+  than a rounding error swallowed by gas.
 
 - **DePIN GPU compute needs a serving layer, not just a marketplace.** Idle GPUs are
   abundant; a working, monetized, OpenAI-compatible serving stack on top of them is not.
@@ -30,8 +30,9 @@ The 2026 bet is narrow and concrete. Two markets are converging:
   the serving stack to the operator. SolanaLM is the opinionated serving-and-settlement
   layer for that hardware.
 
-Where SolanaLM is heading: **on-chain, increasingly verifiable AI.** Today the chain
-settles payment and anchors an audit trail. The roadmap moves progressively toward
+Where SolanaLM is heading: **on-chain, increasingly verifiable AI.** The first goal is
+for the chain to settle payment and anchor an audit trail (not built yet: payments are
+simulated today and no program is deployed). The roadmap moves progressively toward
 inference that a paying agent can *verify* — attestation of which model produced a
 result, on what inputs, from a node with a known reputation — so trust shifts from "the
 invoice says so" to "the chain and the attestation say so."
@@ -42,25 +43,39 @@ inference and federated learning.
 
 ## Where we are (v0.1.x)
 
-Shipped and working today:
+Works today (covered by the test suite in CI):
 
-- FastAPI gateway with JWT + Solana-signature auth, per-route rate limits, input
-  sanitization, and audit logging.
-- OpenAI-compatible endpoints (`/v1/chat/completions`, `/v1/completions`).
-- Multi-backend inference: local PyTorch/Transformers, llama.cpp (GGUF), and proxied
-  OpenAI/Anthropic/Cohere/Ollama behind one wire protocol.
-- Federated learning runtime: FedAvg, FedProx, FedAdam, SCAFFOLD, with secure
-  aggregation and differential privacy.
-- Node registry with health checks and circuit breakers.
-- Per-request SOL settlement primitives (solana-py, pynacl, base58).
-- Optional 3-hop onion routing for confidential inference.
-- Operations: Prometheus metrics, WebSocket admin dashboard, Redis cache,
-  SQLAlchemy 2 + asyncpg, Alembic migrations, Docker Compose, Kubernetes manifests.
+- FastAPI gateway with JWT, API-key and Solana-signature auth helpers, rate limiting,
+  input sanitization and security event logging.
+- OpenAI-compatible endpoints (`/v1/chat/completions`, `/v1/completions`) routed to
+  registered nodes.
+- Inference backends: local PyTorch/Transformers, llama.cpp (GGUF, optional install),
+  Ollama, and proxied OpenAI/Anthropic.
+- Node registry with health checks and reputation scoring (in-memory).
+- Federated-learning aggregation algorithms (FedAvg, FedProx, FedAdam, SCAFFOLD) with
+  Byzantine filtering, run in-process.
+- Simulated per-request SOL payments; treasury key storage (env, file, encrypted file).
+- Operations scaffolding: Prometheus-format metrics, WebSocket dashboard API, Redis cache,
+  SQLAlchemy 2 + asyncpg models, Docker Compose, generated Kubernetes manifests.
 
-Honest status: this is early software. On-chain layouts, schemas, and APIs may change
-between releases. Settlement and metering are functional but not yet production-hardened
-(see the checklist below). Treat v0.1.x as a working reference implementation, not a
-managed network.
+Not working yet, or prototype only:
+
+- **Real SOL transfers**: the transaction code predates the current solana-py/solders
+  API ([#3](https://github.com/cryptuon/solanalm/issues/3)), and the payer is not
+  authenticated ([#4](https://github.com/cryptuon/solanalm/issues/4),
+  [RFC](https://github.com/cryptuon/solanalm/discussions/1)).
+- **On-chain program** (escrow, audit trail): planned, not started.
+- **Federated rounds over the network**: the coordinator simulates node updates
+  ([#8](https://github.com/cryptuon/solanalm/issues/8)).
+- **Private inference** (onion routing, payment obfuscation): stub
+  ([#5](https://github.com/cryptuon/solanalm/issues/5),
+  [RFC](https://github.com/cryptuon/solanalm/discussions/2)).
+- Cohere proxy, Helm chart, formal differential-privacy accounting: not implemented.
+
+Honest status: this is early software. Schemas and APIs may change between releases.
+Treat v0.1.x as a reference implementation, not a managed network.
+
+Open work is tracked on the [roadmap board](https://github.com/orgs/cryptuon/projects/1).
 
 ## Milestones
 
@@ -103,8 +118,8 @@ outlay to reach a working, payable network. The cheapest credible path:
 Keep money movement on-chain and keep it thin.
 - **Settle per request, meter in aggregate.** Do not fire one on-chain transaction per
   token. Open a funded **session/escrow** per client (or per agent wallet), meter usage
-  off-chain against it, and settle on close or on a threshold. At ~$0.00025/tx, even
-  frequent settlement is negligible; batching keeps it invisible.
+  off-chain against it, and settle on close or on a threshold. With sub-cent base fees,
+  even frequent settlement is cheap; batching keeps it invisible.
 - **Devnet → a small mainnet float.** Develop entirely on devnet (free). Go to mainnet
   with a minimal SOL float — Solana fees are sub-cent, so working capital for settlement
   is measured in dollars, not thousands.
@@ -159,7 +174,7 @@ Path forward, cheapest first:
   workloads. Expensive today; kept behind a tier so most traffic never pays for it.
 
 ### Payment settlement and metering
-*Status: functional → hardening in M1.*
+*Status: simulated today; real settlement in M1.*
 - Session/escrow so streaming completions settle against tokens actually served.
 - Deterministic, auditable metering (tokens in/out, model, node) written to the audit log.
 - Idempotent settlement and retry-safe payout so no double-charge / double-pay on network

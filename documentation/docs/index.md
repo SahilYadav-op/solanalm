@@ -2,13 +2,15 @@
 
 **Decentralized AI Network on Solana**
 
-!!! warning "Under active development"
+!!! warning "Experimental (v0.1.x)"
 
-    SolanaLM is under active development. APIs, schemas, and on-chain
-    layouts may change. Production use at your own risk.
+    SolanaLM is a reference implementation, not a running network. Payments are
+    simulated by default, no on-chain program is deployed, federated rounds are
+    simulated in-process, and the privacy features are prototypes. See the
+    [status table in the README](https://github.com/cryptuon/solanalm#status).
     Issues + PRs welcome — see the [GitHub repo](https://github.com/cryptuon/solanalm).
 
-SolanaLM is a hybrid decentralized network combining LLM inference and federated learning on Solana. Nodes earn SOL through dual revenue streams: serving inference requests and participating in training rounds.
+SolanaLM is an experimental OpenAI-compatible LLM inference network on Solana with per-request SOL payments and federated learning. The design goal is that nodes earn SOL for serving inference requests and for participating in training rounds.
 
 ---
 
@@ -20,7 +22,7 @@ SolanaLM is a hybrid decentralized network combining LLM inference and federated
 
     ---
 
-    Run local models with PyTorch/Transformers or connect to external APIs like OpenAI, Anthropic, and Cohere through a unified interface.
+    Run local models with PyTorch/Transformers or proxy OpenAI and Anthropic (Ollama via the enhanced node) through a unified interface. Cohere is planned.
 
     [:octicons-arrow-right-24: Learn more](guides/python-sdk.md)
 
@@ -28,7 +30,7 @@ SolanaLM is a hybrid decentralized network combining LLM inference and federated
 
     ---
 
-    State-of-the-art algorithms (FedAvg, FedProx, SCAFFOLD) with differential privacy and secure aggregation.
+    FedAvg, FedProx, FedAdam and SCAFFOLD aggregation with Byzantine filtering, run in-process today; network rounds are in progress.
 
     [:octicons-arrow-right-24: Federated Learning Guide](guides/federated-learning.md)
 
@@ -36,7 +38,7 @@ SolanaLM is a hybrid decentralized network combining LLM inference and federated
 
     ---
 
-    Onion routing, anonymous payments, and encrypted inference for sensitive workloads.
+    Experimental prototypes of onion routing and payment obfuscation. Not private yet; do not rely on them.
 
     [:octicons-arrow-right-24: Privacy Features](guides/privacy.md)
 
@@ -44,7 +46,7 @@ SolanaLM is a hybrid decentralized network combining LLM inference and federated
 
     ---
 
-    Dual revenue streams from inference requests and training participation with dynamic pricing.
+    Designed for two revenue streams (inference and training) with per-node pricing. Payments are simulated today.
 
     [:octicons-arrow-right-24: Payment System](architecture/payments.md)
 
