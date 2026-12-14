@@ -1,5 +1,5 @@
 site_name: SolanaLM Documentation
-site_description: Enterprise-Grade Decentralized AI Network on Solana
+site_description: Experimental OpenAI-compatible LLM inference network on Solana with per-request SOL payments and federated learning.
 site_author: Cryptuon Research
 site_url: https://docs.cryptuon.com/solanalm/
 
