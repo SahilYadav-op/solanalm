@@ -71,10 +71,13 @@ class EnvironmentKeyStorage(KeyStorage):
             raise KeyStorageError("load", f"Failed to decode private key: {e}")
 
     async def save_keypair(self, keypair: Keypair) -> None:
-        """Cannot save to environment - log warning"""
+        """Cannot save to environment - log warning.
+
+        Never log the secret key itself: logs end up in aggregators and CI output.
+        """
         logger.warning(
-            f"Cannot save keypair to environment variable. "
-            f"Set {self.env_var} manually with: {str(keypair)}"
+            f"Cannot save keypair to environment variable {self.env_var}. "
+            f"Export the secret key for public key {keypair.pubkey()} yourself."
         )
 
     async def exists(self) -> bool:
@@ -146,11 +149,12 @@ class FileKeyStorage(KeyStorage):
             if self.password:
                 content = self._encrypt(content, self.password)
 
-            # Write with restricted permissions
-            with open(self.file_path, 'w') as f:
+            # Create the file owner-only from the start (no window where the
+            # secret is readable under the default umask), then enforce 0600
+            # in case the file already existed with wider permissions.
+            fd = os.open(self.file_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, 'w') as f:
                 f.write(content)
-
-            # Set file permissions to owner-only (Unix)
             os.chmod(self.file_path, 0o600)
 
             logger.info(f"Keypair saved to {self.file_path}")
