@@ -255,13 +255,24 @@ class ModelAggregator:
         """Compress model weights for efficient transmission"""
 
         if method == "quantization":
-            # Quantize weights to reduce precision
-            quantized = {}
+            # Symmetric per-layer quantization: integers in
+            # [-(2^(bits-1)-1), 2^(bits-1)-1] plus one float scale per layer
+            # (absmax / qmax). Without the scale, every weight outside [-1, 1]
+            # was clipped to +/-1.
+            if not 2 <= bits <= 16:
+                raise ValueError("bits must be between 2 and 16")
+            qmax = 2 ** (bits - 1) - 1
+            layers = {}
             for layer_name, layer_weights in weights.items():
-                quantized[layer_name] = self._quantize_weights(layer_weights, bits)
+                absmax = self._abs_max(layer_weights)
+                scale = absmax / qmax if absmax > 0 else 1.0
+                layers[layer_name] = {
+                    "scale": scale,
+                    "q": self._quantize_weights(layer_weights, scale, qmax),
+                }
 
             # Serialize and compress
-            serialized = json.dumps(quantized)
+            serialized = json.dumps({"__format__": "quantized-v1", "bits": bits, "layers": layers})
             compressed = gzip.compress(serialized.encode())
             return base64.b64encode(compressed).decode()
 
@@ -284,23 +295,43 @@ class ModelAggregator:
         try:
             compressed_bytes = base64.b64decode(compressed_data.encode())
             decompressed = gzip.decompress(compressed_bytes)
-            return json.loads(decompressed.decode())
+            payload = json.loads(decompressed.decode())
         except Exception as e:
             raise ValueError(f"Failed to decompress model: {e}")
 
-    def _quantize_weights(self, weights: Any, bits: int) -> Any:
-        """Quantize weights to specified bit precision"""
-        if isinstance(weights, (int, float)):
-            # Quantize scalar value
-            max_val = 2**(bits-1) - 1
-            min_val = -2**(bits-1)
-            quantized = round(weights * max_val)
-            return max(min_val, min(max_val, quantized)) / max_val
+        if isinstance(payload, dict) and payload.get("__format__") == "quantized-v1":
+            return {
+                name: self._dequantize_weights(layer["q"], layer["scale"])
+                for name, layer in payload["layers"].items()
+            }
+        return payload
 
+    def _abs_max(self, weights: Any) -> float:
+        """Largest absolute value in a (nested) list of numbers"""
+        if isinstance(weights, (int, float)):
+            return abs(float(weights))
+        if isinstance(weights, list):
+            return max((self._abs_max(w) for w in weights), default=0.0)
+        return 0.0
+
+    def _quantize_weights(self, weights: Any, scale: float, qmax: int) -> Any:
+        """Quantize (nested) weights to integers using a per-layer scale"""
+        if isinstance(weights, (int, float)):
+            q = round(weights / scale)
+            return max(-qmax, min(qmax, q))
         elif isinstance(weights, list):
-            return [self._quantize_weights(w, bits) for w in weights]
+            return [self._quantize_weights(w, scale, qmax) for w in weights]
         else:
             return weights
+
+    def _dequantize_weights(self, quantized: Any, scale: float) -> Any:
+        """Inverse of _quantize_weights"""
+        if isinstance(quantized, (int, float)):
+            return quantized * scale
+        elif isinstance(quantized, list):
+            return [self._dequantize_weights(q, scale) for q in quantized]
+        else:
+            return quantized
 
     def _sparsify_weights(self, weights: Any, threshold: float) -> Any:
         """Remove weights below threshold magnitude"""

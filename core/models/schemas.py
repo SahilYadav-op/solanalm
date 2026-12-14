@@ -94,6 +94,13 @@ class NodeCapabilities(BaseModel):
     supported_models: List[str] = Field(..., min_items=1)
     max_concurrent_requests: int = Field(default=1, ge=1)
 
+    # Placement and training metadata. FederatedLearningCoordinator reads
+    # these when filtering and selecting training nodes; without them every
+    # node was silently ineligible for training rounds.
+    geographical_location: Optional[str] = None
+    network_provider: Optional[str] = None
+    training_capabilities: Dict[str, Any] = Field(default_factory=dict)
+
     # Status and metrics
     status: NodeStatus = Field(default=NodeStatus.ONLINE)
     reputation_score: float = Field(default=1.0, ge=0.0, le=1.0)

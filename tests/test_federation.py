@@ -8,6 +8,7 @@ and distributed training capabilities.
 
 import pytest
 import asyncio
+import json
 import tempfile
 import os
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -18,7 +19,27 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from core.training.federation import FederatedLearningCoordinator, TrainingRound
 from core.training.model_aggregation import ModelAggregator, FederatedAveraging
-from core.models.schemas import NodeCapabilities, TrainingUpdate
+from core.models.schemas import NodeCapabilities, TrainingUpdate, HardwareSpecs, PricingConfig
+
+
+def make_training_node(i, *, models, location=None, provider=None,
+                       reputation=0.9, training_capabilities=None, node_id=None):
+    """Build a schema-valid training NodeCapabilities for tests."""
+    return NodeCapabilities(
+        node_id=node_id or f"training-node-{i}",
+        wallet_address=f"training-wallet-{i}",
+        node_type="training",
+        endpoint_url=f"http://training-node-{i}:8100",
+        hardware=HardwareSpecs(cpu_cores=16, ram_gb=64, storage_gb=500,
+                               network_speed_mbps=1000, gpu_memory_gb=24),
+        pricing=PricingConfig(per_request=0.001, per_token=0.00001),
+        supported_models=models,
+        geographical_location=location,
+        network_provider=provider,
+        reputation_score=reputation,
+        training_capabilities=training_capabilities if training_capabilities is not None
+        else {"max_batch_size": 32},
+    )
 
 
 class TestFederatedLearningCoordinator:
@@ -35,21 +56,17 @@ class TestFederatedLearningCoordinator:
     def training_nodes(self):
         """Create mock training nodes"""
         return [
-            NodeCapabilities(
-                node_id=f"training-node-{i}",
-                wallet_address=f"training-wallet-{i}",
-                node_type="training",
-                supported_models=["gpt-2", "llama-7b"],
-                endpoint=f"http://training-node-{i}:8100",
-                geographical_location=["USA", "Germany", "Singapore"][i % 3],
-                network_provider=["AWS", "Hetzner", "DO"][i % 3],
-                reputation_score=0.85 + (i * 0.02),
-                compute_capacity={"gpu_memory": 24, "cpu_cores": 16},
+            make_training_node(
+                i,
+                models=["gpt-2", "llama-7b"],
+                location=["USA", "Germany", "Singapore"][i % 3],
+                provider=["AWS", "Hetzner", "DO"][i % 3],
+                reputation=0.85 + (i * 0.02),
                 training_capabilities={
                     "max_batch_size": 32,
                     "supported_optimizers": ["adam", "sgd"],
                     "precision": ["fp16", "fp32"]
-                }
+                },
             ) for i in range(5)
         ]
 
@@ -168,20 +185,18 @@ class TestFederatedLearningCoordinator:
     def test_reputation_filtering(self, coordinator, training_nodes):
         """Test filtering nodes by reputation"""
         # Add low reputation node
-        low_rep_node = NodeCapabilities(
+        low_rep_node = make_training_node(
+            99,
             node_id="low-rep-node",
-            wallet_address="low-rep-wallet",
-            node_type="training",
-            supported_models=["llama-7b"],
-            endpoint="http://low-rep:8100",
-            geographical_location="Unknown",
-            network_provider="Unknown",
-            reputation_score=0.3  # Low reputation
+            models=["llama-7b"],
+            location="Unknown",
+            provider="Unknown",
+            reputation=0.3,  # Low reputation
         )
 
         all_nodes = training_nodes + [low_rep_node]
 
-        filtered = coordinator._filter_eligible_nodes(all_nodes, min_reputation=0.8)
+        filtered = coordinator._filter_eligible_nodes(all_nodes, "llama-7b", min_reputation=0.8)
 
         # Low reputation node should be filtered out
         assert len(filtered) == len(training_nodes)
@@ -244,8 +259,8 @@ class TestModelAggregation:
         ]
 
     def test_federated_averaging_simple(self, federated_averaging, mock_model_updates):
-        """Test basic federated averaging"""
-        aggregated = federated_averaging.aggregate(mock_model_updates)
+        """Test unweighted averaging (FedAvg itself defaults to sample weighting)"""
+        aggregated = federated_averaging.aggregate(mock_model_updates, weighting_strategy="equal")
 
         # Check that weights are properly averaged
         layer1_weight = aggregated["layer1.weight"]
@@ -264,7 +279,12 @@ class TestModelAggregation:
             weighting_strategy="samples"
         )
 
-        # Verify weights are different from simple average due to sample weighting
+        # FedAvg's default weighting is by local sample count
+        default = federated_averaging.aggregate(mock_model_updates)
+        assert abs(aggregated["layer1.weight"][0][0] - default["layer1.weight"][0][0]) < 1e-9
+        expected_00 = (1.0 * 1000 + 1.2 * 1200 + 0.8 * 800) / 3000
+        assert abs(aggregated["layer1.weight"][0][0] - expected_00) < 0.001
+
         total_samples = sum(update.training_metrics["samples_trained"] for update in mock_model_updates)
 
         # Node-2 has most samples (1200), so should have highest weight
@@ -339,8 +359,27 @@ class TestModelAggregation:
         assert abs(decompressed["layer1.weight"][0][0] - original_weights["layer1.weight"][0][0]) < 0.1
         assert abs(decompressed["layer1.bias"][0] - original_weights["layer1.bias"][0]) < 0.1
 
-        # Compressed size should be smaller
-        assert len(str(compressed)) < len(str(original_weights))
+        # Compressed size should be smaller for a realistically sized layer
+        # (gzip/base64 overhead dominates for a handful of values)
+        import random
+        rng = random.Random(0)
+        big = {"layer": [rng.gauss(0, 0.5) for _ in range(2000)]}
+        big_compressed = aggregator.compress_model(big, method="quantization", bits=8)
+        assert len(big_compressed) < len(json.dumps(big))
+
+    def test_quantization_preserves_large_weights(self, aggregator):
+        """Weights outside [-1, 1] must survive quantization (regression: they were clipped)"""
+        original_weights = {"w": [[-12.5, 3.0], [0.25, 40.0]], "b": [0.0, 0.0]}
+
+        decompressed = aggregator.decompress_model(
+            aggregator.compress_model(original_weights, method="quantization", bits=8)
+        )
+
+        step = 40.0 / 127  # one quantization step for this layer
+        for row_in, row_out in zip(original_weights["w"], decompressed["w"]):
+            for a, b in zip(row_in, row_out):
+                assert abs(a - b) <= step / 2 + 1e-9
+        assert decompressed["b"] == [0.0, 0.0]
 
 
 class TestTrainingIncentives:
@@ -408,7 +447,8 @@ class TestTrainingIncentives:
         initial_reputation = 0.85
 
         # Good performance should increase reputation
-        good_metrics = {"loss": 2.0, "samples_trained": 2000, "training_time": 300}
+        # training_time must be strictly under the 300s "fast" threshold
+        good_metrics = {"loss": 2.0, "samples_trained": 2000, "training_time": 250}
         new_reputation = coordinator.update_node_reputation(
             "node-1",
             initial_reputation,
@@ -440,15 +480,13 @@ class TestFederatedLearningIntegration:
 
         # Mock training nodes
         training_nodes = [
-            NodeCapabilities(
+            make_training_node(
+                i,
                 node_id=f"node-{i}",
-                wallet_address=f"wallet-{i}",
-                node_type="training",
-                supported_models=["gpt-2"],
-                endpoint=f"http://node{i}:8100",
-                geographical_location=["USA", "EU", "ASIA"][i % 3],
-                reputation_score=0.9,
-                training_capabilities={"max_batch_size": 32}
+                models=["gpt-2"],
+                location=["USA", "EU", "ASIA"][i % 3],
+                reputation=0.9,
+                training_capabilities={"max_batch_size": 32},
             ) for i in range(6)
         ]
 
@@ -529,7 +567,7 @@ class TestFederatedLearningIntegration:
         coordinator = FederatedLearningCoordinator(AsyncMock(), AsyncMock())
 
         # Create training round with 5 participants
-        round_config = {"target_participants": 5, "min_participants": 3}
+        round_config = {"model_name": "llama-7b", "target_participants": 5, "min_participants": 3}
         training_round = await coordinator.create_training_round(round_config)
 
         # Simulate 2 nodes failing to submit updates
@@ -547,10 +585,7 @@ class TestFederatedLearningIntegration:
             mock_collect.return_value = successful_updates
 
             # Should still complete with minimum participants
-            result = await coordinator.execute_training_round(
-                training_round.round_id,
-                timeout_seconds=60
-            )
+            result = await coordinator.execute_training_round(training_round.round_id)
 
             assert result["status"] == "completed"
             assert result["participants"] == 3
