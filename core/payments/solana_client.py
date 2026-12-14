@@ -179,8 +179,8 @@ class SolanaPaymentClient:
             raise SolanaPaymentError("Payment amount must be positive")
 
         # Create public keys
-        from_pubkey = PublicKey(from_wallet)
-        to_pubkey = PublicKey(to_wallet)
+        from_pubkey = PublicKey.from_string(from_wallet)
+        to_pubkey = PublicKey.from_string(to_wallet)
 
         try:
             if self.simulate_payments:
@@ -447,7 +447,7 @@ class SolanaPaymentClient:
             raise RuntimeError("Solana client not initialized")
 
         try:
-            pubkey = PublicKey(wallet_address)
+            pubkey = PublicKey.from_string(wallet_address)
             response = await self.client.get_balance(pubkey, commitment=Confirmed)
             return (response.value or 0) / 1_000_000_000
         except Exception as e:

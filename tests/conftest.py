@@ -342,3 +342,39 @@ def assert_privacy_circuit_properties(circuit):
     assert len(circuit.circuit_keys) == len(circuit.node_path)
     assert circuit.privacy_level in ["standard", "high", "maximum"]
     assert all(len(key) == 32 for key in circuit.circuit_keys.values())  # 256-bit keys
+
+class _FakeRpcResponse:
+    def __init__(self, value=None):
+        self.value = value
+
+
+class _FakeAsyncClient:
+    """Stand-in for solana.rpc.async_api.AsyncClient so tests never hit a real RPC."""
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+    async def is_connected(self):
+        return True
+
+    async def get_balance(self, *args, **kwargs):
+        return _FakeRpcResponse(0)
+
+    async def request_airdrop(self, *args, **kwargs):
+        return _FakeRpcResponse(None)
+
+    async def close(self):
+        return None
+
+
+@pytest.fixture
+def offline_rpc(monkeypatch):
+    """Patch the Solana RPC client used by the payment layer (no network in tests)."""
+    import core.payments.solana_client as solana_client
+    import core.payments.wallet_manager as wallet_manager
+
+    monkeypatch.setattr(solana_client, "AsyncClient", _FakeAsyncClient)
+    monkeypatch.setattr(wallet_manager, "AsyncClient", _FakeAsyncClient)
+    monkeypatch.delenv("TREASURY_PRIVATE_KEY", raising=False)
+    monkeypatch.delenv("TREASURY_KEYFILE_PATH", raising=False)
+    return _FakeAsyncClient

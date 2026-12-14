@@ -148,46 +148,47 @@ class TestPaymentIntegration:
     """Test payment system integration"""
 
     @pytest.mark.asyncio
-    async def test_payment_simulation(self):
+    async def test_payment_simulation(self, offline_rpc):
         """Test simulated payment flow"""
 
+        from solders.keypair import Keypair
         from core.payments.solana_client import SolanaPaymentClient
 
-        client = SolanaPaymentClient()
+        wallet_1 = str(Keypair().pubkey())
+        wallet_2 = str(Keypair().pubkey())
+
+        client = SolanaPaymentClient(simulate_payments=True)
         await client.initialize()
 
         try:
             # Test simulated payment
             result = await client.process_payment(
-                from_wallet="test-wallet-1",
-                to_wallet="test-wallet-2",
+                from_wallet=wallet_1,
+                to_wallet=wallet_2,
                 amount=0.001,
                 metadata={"test": True}
             )
 
             assert result.amount_sol == 0.001
-            assert result.from_wallet == "test-wallet-1"
-            assert result.to_wallet == "test-wallet-2"
+            assert result.from_wallet == wallet_1
+            assert result.to_wallet == wallet_2
             assert result.status == "confirmed"
 
         finally:
             await client.close()
 
     @pytest.mark.asyncio
-    async def test_training_reward_distribution(self):
+    async def test_training_reward_distribution(self, offline_rpc):
         """Test training reward distribution"""
 
+        from solders.keypair import Keypair
         from core.payments.solana_client import SolanaPaymentClient
 
-        client = SolanaPaymentClient()
+        client = SolanaPaymentClient(simulate_payments=True)
         await client.initialize()
 
         try:
-            participants = {
-                "wallet-1": 0.1,
-                "wallet-2": 0.1,
-                "wallet-3": 0.1
-            }
+            participants = {str(Keypair().pubkey()): 0.1 for _ in range(3)}
 
             results = await client.distribute_training_rewards(
                 participants, "test-round-123"
@@ -236,7 +237,7 @@ class TestErrorHandling:
                 node_type=NodeType.INFERENCE,
                 wallet_address="test-wallet",
                 endpoint_url="http://invalid-endpoint:9999",
-                hardware=HardwareSpecs(cpu_cores=1, ram_gb=1, storage_gb=10, network_speed_mbps=10),
+                hardware=HardwareSpecs(cpu_cores=1, ram_gb=8, storage_gb=100, network_speed_mbps=10),
                 pricing=PricingConfig(per_request=0.001, per_token=0.0001),
                 supported_models=["test"]
             )
@@ -259,6 +260,22 @@ class TestErrorHandling:
         # Invalid addresses should fail
         assert validate_solana_address("invalid") == False
         assert validate_solana_address("") == False
+
+    def test_wallet_address_validation_accepts_43_char_addresses(self):
+        """Base58 32-byte keys are 32-44 chars; 43-char wallets are common."""
+        from solders.pubkey import Pubkey
+        from core.config.settings import validate_solana_address
+        from core.payments.wallet_manager import WalletManager
+        from core.security.authentication import SecurityManager
+
+        addr_43 = str(Pubkey.from_bytes(bytes([1] * 32)))
+        assert len(addr_43) == 43
+        for check in (validate_solana_address, WalletManager.validate_address,
+                      SecurityManager(jwt_secret="test-secret").validate_solana_address):
+            assert check(addr_43)
+            assert check("11111111111111111111111111111112")
+            assert not check("not-a-wallet")
+            assert not check("0" * 44)  # '0' is not in the base58 alphabet
 
 
 class TestPerformance:
@@ -283,18 +300,17 @@ class TestPerformance:
                     node_type=NodeType.INFERENCE,
                     wallet_address=f"test-wallet-{i}",
                     endpoint_url=f"http://localhost:{8100+i}",
-                    hardware=HardwareSpecs(cpu_cores=1, ram_gb=1, storage_gb=10, network_speed_mbps=10),
+                    hardware=HardwareSpecs(cpu_cores=1, ram_gb=8, storage_gb=100, network_speed_mbps=10),
                     pricing=PricingConfig(per_request=0.001, per_token=0.0001),
                     supported_models=["test"]
                 )
 
-                # Mock endpoint validation for performance test
-                with patch.object(registry, '_validate_node_endpoint', return_value=True):
-                    task = registry.register_node(capabilities)
-                    registration_tasks.append(task)
+                registration_tasks.append(registry.register_node(capabilities))
 
-            # Wait for all registrations
-            results = await asyncio.gather(*registration_tasks, return_exceptions=True)
+            # Mock endpoint validation for the whole run: the coroutines only
+            # execute inside gather(), so the patch must still be active there.
+            with patch.object(registry, '_validate_node_endpoint', return_value=True):
+                results = await asyncio.gather(*registration_tasks, return_exceptions=True)
 
             # All should succeed
             for i, result in enumerate(results):

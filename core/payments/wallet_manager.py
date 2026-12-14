@@ -138,7 +138,7 @@ class WalletManager:
             raise RuntimeError("Wallet manager not initialized")
 
         try:
-            pubkey = PublicKey(wallet_address)
+            pubkey = PublicKey.from_string(wallet_address)
             response = await self.client.get_balance(pubkey, commitment=Confirmed)
 
             if response.value is not None:
@@ -273,7 +273,7 @@ class WalletManager:
                 return False
 
             # Try to create PublicKey - will raise if invalid
-            PublicKey(address)
+            PublicKey.from_string(address)
             return True
 
         except Exception:

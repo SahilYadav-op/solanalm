@@ -122,8 +122,9 @@ class SecurityManager:
     def validate_solana_address(self, address: str) -> bool:
         """Validate Solana wallet address format"""
         try:
-            # Solana addresses are base58 encoded and 44 characters long
-            if len(address) != 44:
+            # Solana addresses are base58-encoded 32-byte keys, which is
+            # 32 to 44 characters (not always 44).
+            if not isinstance(address, str) or not 32 <= len(address) <= 44:
                 return False
 
             # Try to decode as base58

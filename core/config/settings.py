@@ -340,9 +340,13 @@ def get_model_config(model_name: str) -> Optional[Dict[str, Any]]:
 # Utility functions for configuration validation
 def validate_solana_address(address: str) -> bool:
     """Validate Solana wallet address format"""
+    # solana-py >= 0.30 removed `solana.publickey`; the key type now lives in solders.
+    from solders.pubkey import Pubkey
+
+    if not isinstance(address, str) or not address:
+        return False
     try:
-        from solana.publickey import PublicKey
-        PublicKey(address)
+        Pubkey.from_string(address)
         return True
     except Exception:
         return False
