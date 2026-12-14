@@ -62,3 +62,9 @@ mypy = "^1.17.1"
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: cross-component tests (still offline; no real RPC or model downloads)",
+]
