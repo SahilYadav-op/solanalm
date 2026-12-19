@@ -9,7 +9,7 @@ import secrets
 from pathlib import Path
 from typing import Optional, Dict, Any, List
 from pydantic_settings import BaseSettings
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from enum import Enum
 
 
@@ -55,6 +55,7 @@ class SolanaLMConfig(BaseSettings):
     # Environment
     environment: NetworkEnvironment = Field(
         default=NetworkEnvironment.DEVELOPMENT,
+        validation_alias=AliasChoices("SOLANALM_ENVIRONMENT", "environment"),
         env="SOLANALM_ENVIRONMENT"
     )
 
@@ -67,6 +68,10 @@ class SolanaLMConfig(BaseSettings):
     solana_rpc_url: str = Field(
         default="https://api.devnet.solana.com",
         env="SOLANA_RPC_URL"
+    )
+    solana_auto_airdrop: bool = Field(
+        default=False,
+        description="Opt in to automatic devnet/testnet treasury funding in real payment mode",
     )
 
     # Gateway Configuration
