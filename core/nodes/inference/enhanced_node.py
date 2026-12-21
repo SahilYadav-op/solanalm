@@ -91,7 +91,7 @@ class EnhancedInferenceNode:
 
         # State management
         self.is_ready = False
-        self.device = "cuda" if torch.cuda.is_available() else "cpu" if HAS_TRANSFORMERS else "cpu"
+        self.device = "cuda" if HAS_TRANSFORMERS and torch.cuda.is_available() else "cpu"
 
         # Statistics
         self.requests_served = 0
@@ -231,11 +231,11 @@ class EnhancedInferenceNode:
             self.total_tokens_generated += tokens_generated
             self.total_processing_time += processing_time
 
-            return InferenceResponse(
+            return InferenceResponse(request_id=request.request_id,
                 response=response_text,
                 model=self.model_name,
                 tokens_generated=tokens_generated,
-                processing_time=processing_time,
+                processing_time=processing_time, cost_sol=0.001 + (tokens_generated * 0.0001),
                 node_id=self.node_id
             )
 
